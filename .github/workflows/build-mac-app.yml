@@ -1,0 +1,34 @@
+name: Build Mac App
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-mac:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Package HTML into Mac App
+        run: |
+          mkdir -p app-src
+          cp Fpsoptimzer.html app-src/index.html
+          npx --yes nativefier app-src --name "FPS Optimizer" --platform mac --arch universal
+          cd "FPS Optimizer-darwin-universal"
+          zip -r "../FPS-Optimizer-Mac.zip" "FPS Optimizer.app"
+
+      - name: Create Release with Mac App
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0
+          name: FPS Optimizer for Mac v1.0
+          files: FPS-Optimizer-Mac.zip
