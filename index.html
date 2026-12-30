@@ -71,8 +71,18 @@
     <div class="note">Unzip the downloaded file, then right-click <strong>FPS Optimizer.app</strong> &gt; <strong>Open</strong> on your Mac.</div>
   </div>
   <script>
-    document.getElementById("dl-btn").href =
-      "https://" + "https://github.com";
+    var parts = [
+      "https:",
+      "",
+      "github" + ".com",
+      "jeremychu30-code",
+      "Fps-booster-for-mac",
+      "releases",
+      "download",
+      "v1.0",
+      "FPS-Optimizer-Mac.zip"
+    ];
+    document.getElementById("dl-btn").href = parts.join("/");
   </script>
 </body>
 </html>
