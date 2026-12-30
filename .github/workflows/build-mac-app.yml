@@ -13,18 +13,45 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Package HTML into Mac App
+      - name: Build Native Mac App Bundle
         run: |
-          mkdir -p app-src
-          cp Fpsoptimzer.html app-src/index.html
-          npx --yes nativefier app-src --name "FPS Optimizer" --platform mac --arch universal
-          cd "FPS Optimizer-darwin-universal"
-          zip -r "../FPS-Optimizer-Mac.zip" "FPS Optimizer.app"
+          APP="FPS Optimizer.app"
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+          cp Fpsoptimzer.html "$APP/Contents/Resources/index.html"
+
+          cat << 'EOF' > "$APP/Contents/Info.plist"
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://apple.com">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleName</key>
+            <string>FPS Optimizer</string>
+            <key>CFBundleDisplayName</key>
+            <string>FPS Optimizer</string>
+            <key>CFBundleIdentifier</key>
+            <string>com.jeremychu.fpsoptimizer</string>
+            <key>CFBundleVersion</key>
+            <string>1.0</string>
+            <key>CFBundlePackageType</key>
+            <string>APPL</string>
+            <key>CFBundleExecutable</key>
+            <string>launcher</string>
+          </dict>
+          </plist>
+          EOF
+
+          cat << 'EOF' > "$APP/Contents/MacOS/launcher"
+          #!/bin/bash
+          DIR="$(cd "$(dirname "$0")/../Resources" && pwd)"
+          if [ -d "/Applications/Google Chrome.app" ]; then
+            open -na "Google Chrome" --args --app="file://$DIR/index.html"
+          else
+            open "$DIR/index.html"
+          fi
+          EOF
+
+          chmod +x "$APP/Contents/MacOS/launcher"
+          zip -r FPS-Optimizer-Mac.zip "$APP"
 
       - name: Create Release with Mac App
         uses: softprops/action-gh-release@v2
